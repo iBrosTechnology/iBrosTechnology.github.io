@@ -728,6 +728,7 @@ dialog.lb::backdrop{background:rgba(0,0,0,.85)}
         <tr data-d="6"><td>Sábado</td><td>09:00–12:30</td></tr>
         <tr data-d="0"><td>Domingo</td><td>Cerrado</td></tr>
       </table>
+      <p style="margin-top:12px;font-size:.92rem;color:var(--muted)">De lunes a viernes, de 12:30 a 17:30, te respondemos por WhatsApp.</p>
     </div>
   </div>
 </div></section>
@@ -944,8 +945,10 @@ dialog.lb::backdrop{background:rgba(0,0,0,.85)}
   function updStatus(){
     var n=new Date(Date.now()-3*3600e3),dd=n.getUTCDay(),hh=n.getUTCHours()+n.getUTCMinutes()/60,r=ATENCION[dd];
     var on=!!r&&r.some(function(f){return hh>=f[0]&&hh<f[1]});
-    $("dot").className="dot"+(on?" on":"");
-    $("openTxt").textContent=on?"Estamos atendiendo":"Cerrado ahora";
+    // Entre turnos (la siesta) no hay atención en el local, pero sí por WhatsApp
+    var wa=!on&&!!r&&r.length>1&&hh>=r[0][1]&&hh<r[r.length-1][0];
+    $("dot").className="dot"+(on||wa?" on":"");
+    $("openTxt").textContent=on?"Estamos atendiendo":wa?"Atendemos por WhatsApp":"Cerrado ahora";
   }
   updStatus();setInterval(updStatus,60000);
   var tr=document.querySelector('#horarios tr[data-d="'+d+'"]');if(tr)tr.className="today";
